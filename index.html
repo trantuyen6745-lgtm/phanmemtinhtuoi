@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tính tuổi của bé</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f5f7fa;
+    padding:20px;
+}
+
+.container{
+    max-width:450px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+    color:#0066cc;
+}
+
+input{
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    font-size:18px;
+    border:1px solid #ccc;
+    border-radius:8px;
+}
+
+button{
+    width:100%;
+    margin-top:15px;
+    padding:12px;
+    font-size:18px;
+    border:none;
+    border-radius:8px;
+    background:#0066cc;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0052a3;
+}
+
+.result{
+    margin-top:20px;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+    color:#009933;
+}
+
+.note{
+    margin-top:10px;
+    text-align:center;
+    color:#666;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>TÍNH TUỔI CỦA BÉ</h2>
+
+<input
+    type="text"
+    id="birthDate"
+    placeholder="dd/mm/yyyy"
+    inputmode="numeric"
+    autocomplete="off">
+
+<div class="note">
+Có thể nhập tay (12062023) hoặc bấm để chọn lịch
+</div>
+
+<button onclick="calculateAge()">
+TÍNH TUỔI
+</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+flatpickr("#birthDate", {
+    dateFormat: "d/m/Y",
+    allowInput: true,
+    disableMobile: true
+});
+
+const input = document.getElementById("birthDate");
+
+/* =========================
+   1. TỰ FORMAT 12062023 → 12/06/2023
+========================= */
+input.addEventListener("input", function (e) {
+    let v = e.target.value.replace(/\D/g, ""); // chỉ lấy số
+    if (v.length > 8) v = v.slice(0, 8);
+
+    let formatted = v;
+
+    if (v.length <= 2) {
+        formatted = v;
+    } 
+    else if (v.length <= 4) {
+        formatted = v.slice(0, 2) + "/" + v.slice(2);
+    } 
+    else {
+        formatted = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4);
+    }
+
+    e.target.value = formatted;
+});
+
+/* =========================
+   2. NHẤN ENTER LÀ TÍNH LUÔN
+========================= */
+input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+        calculateAge();
+    }
+});
+
+/* =========================
+   3. HÀM TÍNH TUỔI
+========================= */
+function calculateAge(){
+
+    const value = input.value.trim();
+
+    if(!value){
+        alert("Vui lòng nhập ngày sinh");
+        return;
+    }
+
+    const parts = value.split("/");
+
+    if(parts.length !== 3){
+        alert("Nhập đúng định dạng dd/mm/yyyy");
+        return;
+    }
+
+    const day = parseInt(parts[0]);
+    const month = parseInt(parts[1]) - 1;
+    const year = parseInt(parts[2]);
+
+    const birthDate = new Date(year, month, day);
+
+    if(isNaN(birthDate.getTime())){
+        alert("Ngày sinh không hợp lệ");
+        return;
+    }
+
+    const today = new Date();
+
+    let years = today.getFullYear() - birthDate.getFullYear();
+    let months = today.getMonth() - birthDate.getMonth();
+    let days = today.getDate() - birthDate.getDate();
+
+    if(days < 0){
+        months--;
+        const prevMonthDays = new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            0
+        ).getDate();
+        days += prevMonthDays;
+    }
+
+    if(months < 0){
+        years--;
+        months += 12;
+    }
+
+    const totalMonths = years * 12 + months;
+
+    document.getElementById("result").innerHTML =
+        totalMonths + " tháng " + days + " ngày";
+}
+</script>
+
+</body>
+</html>
